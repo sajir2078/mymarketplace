@@ -1,6 +1,8 @@
 
 import { supabase } from './supabase-config.js';
 
+const SITE_URL = 'https://mymarketplace-qo9g.netlify.app/';
+
 // Customer Signup
 document.getElementById('signup-form')
 .addEventListener('submit', async (e) => {
@@ -10,11 +12,12 @@ document.getElementById('signup-form')
   const email = document.getElementById('signup-email').value;
   const password = document.getElementById('signup-password').value;
 
-  const { data, error } = await supabase.auth.signUp({
+  const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: name }
+      data: { full_name: name },
+      emailRedirectTo: SITE_URL
     }
   });
 
@@ -23,8 +26,34 @@ document.getElementById('signup-form')
     return;
   }
 
-  alert('Signup successful! Please check your email for verification.');
+  alert('Verification email sent. Please check your inbox.');
 });
+
+// Resend Verification Email
+const resendForm = document.getElementById('resend-form');
+
+if (resendForm) {
+  resendForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('resend-email').value;
+
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: SITE_URL
+      }
+    });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert('Verification email sent again. Check your inbox.');
+  });
+}
 
 // Customer Login
 document.getElementById('login-form')
@@ -34,7 +63,7 @@ document.getElementById('login-form')
   const email = document.getElementById('login-email').value;
   const password = document.getElementById('login-password').value;
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password
   });
